@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vânător de Zboruri</title>
+<meta name="description" content="Zboruri ieftine din Chișinău, găsite zilnic.">
+<meta name="theme-color" content="#1b4fa0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zboruri">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><div><h1>Vânător de Zboruri</h1>
+    <p id="updated">Se încarcă…</p></div></div>
+</header>
+
+<div id="install" class="install" hidden>
+  <span>📲 Pune aplicația pe ecranul telefonului: apasă <b>Partajează</b> <span class="share-ico">⎋</span>, apoi
+    <b>„Adaugă pe ecranul principal”</b>.</span>
+  <button type="button" id="install-close" aria-label="Închide">✕</button>
+</div>
+
+<nav class="views" id="views" aria-label="Secțiuni" hidden>
+  <button type="button" data-view="oferte" aria-pressed="true">✈️ Oferte</button>
+  <button type="button" data-view="cauta" aria-pressed="false">🔎 Caută</button>
+  <button type="button" data-view="programate" aria-pressed="false">⏰ Căutările mele</button>
+</nav>
+
+<div id="view-oferte">
+<nav class="tabs" id="tabs" aria-label="Căutări"></nav>
+
+<section class="filters" aria-label="Filtre">
+  <input type="search" id="q" placeholder="Caută oraș sau țară…" autocomplete="off">
+  <details class="more" id="more"><summary>Filtre și ordine</summary>
+  <div class="row three">
+    <label>Regiune <select id="region"><option value="">Toate</option></select></label>
+    <label>Luna <select id="month"><option value="">Oricând</option></select></label>
+    <label>Ordine <select id="sort">
+      <option value="price">Cel mai ieftin</option>
+      <option value="date">Cel mai devreme</option>
+      <option value="discount">Reducere mare</option>
+    </select></label>
+  </div>
+  <div class="row">
+    <label class="grow">Preț maxim: <b id="maxp-v"></b>
+      <input type="range" id="maxp" min="10" max="1000" step="5"></label>
+  </div>
+  <div class="row chips">
+    <label class="chip"><input type="checkbox" id="direct"> Doar directe</label>
+    <label class="chip"><input type="checkbox" id="today"> Doar din ultima căutare</label>
+  </div>
+  </details>
+</section>
+
+<main id="list" aria-live="polite"></main>
+</div>
+
+<div id="view-cauta" class="view" hidden>
+  <section class="panel" id="login" hidden>
+    <h2>Intră în aplicație</h2>
+    <p class="muted">Căutările și programările cer parola primită de la Sorin.</p>
+    <form id="login-form" class="stack">
+      <input type="password" id="pw" placeholder="Parola" autocomplete="current-password" required>
+      <button class="btn primary" type="submit">Intră</button>
+      <p class="err" id="login-err"></p>
+    </form>
+  </section>
+  <section class="panel" id="search-panel" hidden>
+    <h2>Caută zboruri acum</h2>
+    <p class="muted" id="quota"></p>
+    <form id="search-form"></form>
+    <div class="actions"><button class="btn primary" type="button" id="go">Caută</button></div>
+    <div id="job" class="job" hidden></div>
+  </section>
+  <main id="results" aria-live="polite"></main>
+</div>
+
+<div id="view-programate" class="view" hidden>
+  <section class="panel" id="sched-panel">
+    <h2>Căutările mele programate</h2>
+    <p class="muted">Rulează automat în cloud, la ora aleasă (cu până la 2 ore întârziere), și rezultatele apar la
+      Oferte, într-o filă cu numele căutării. Nu se trimit pe Telegram.</p>
+    <div id="sched-list" class="stack"></div>
+    <div class="actions"><button class="btn primary" type="button" id="sched-new">+ Căutare nouă</button></div>
+  </section>
+  <section class="panel" id="sched-edit" hidden>
+    <h2 id="sched-title">Căutare programată</h2>
+    <form id="sched-form"></form>
+    <div class="actions">
+      <button class="btn" type="button" id="sched-cancel">Renunță</button>
+      <button class="btn primary" type="button" id="sched-save">Salvează</button>
+    </div>
+  </section>
+</div>
+
+<footer class="foot">
+  <p>Prețurile sunt găsite automat în fiecare dimineață și se pot schimba. Verifică prețul final pe site-ul de
+    rezervare înainte să plătești. Prețuri în €, dus-întors, de persoană.</p>
+</footer>
+
+<template id="card-tpl">
+  <article class="card">
+    <div class="head">
+      <div><h2 class="city"></h2><p class="country"></p></div>
+      <div class="price"><span class="now"></span><span class="old"></span><span class="badge"></span></div>
+    </div>
+    <p class="dates"></p>
+    <p class="meta"></p>
+    <p class="wizz" hidden></p>
+    <p class="conf"></p>
+    <div class="actions">
+      <a class="btn primary book" target="_blank" rel="noopener">Rezervă</a>
+      <button type="button" class="btn share">Trimite</button>
+    </div>
+    <details class="compare"><summary>Compară pe alte site-uri</summary><div class="links"></div></details>
+  </article>
+</template>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="locuri.js"></script>
+<script src="live.js"></script>
+</body>
+</html>
